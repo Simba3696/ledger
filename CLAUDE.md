@@ -78,12 +78,12 @@ npm run knip                                            # unused files, exports 
 
 ## gstack
 
-This project uses [gstack](https://github.com/garrytan/gstack), installed globally at `~/.claude/skills/gstack`. The full skill list is in the global `~/.claude/CLAUDE.md`.
+This project uses [gstack](https://github.com/garrytan/gstack), installed globally at `~/.claude/skills/gstack`. Claude Code lists the installed skills, and Skill routing below says which one fits a request. gstack has retired its investigate and security-audit skills: fix bugs directly, and ask for a security review with `/review`.
 
 - Use `/browse` for all web browsing. Never use `mcp__claude-in-chrome__*` tools.
-- Typical flow: `/office-hours` or `/spec` to shape an idea, `/plan-eng-review` before building, `/review` before landing, `/qa` to test the running app, `/ship` to land. `/investigate` for bugs.
-- `/qa`, `/benchmark` and `/design-review` run against this worktree on ports 4100/5273, never the live `personal` app on :4000.
-- A push to `main` redeploys the Netlify sites, so `/ship` and `/land-and-deploy` are deploys. Never push or merge across `main` and `personal` (cherry-pick only, ADR 0005).
+- Typical flow: shape the idea (`/office-hours`), review the plan before building (`/plan-eng-review`), review the diff before landing, test the running app (`/qa`), then ship with `/gstack-ship`. Claude Code's built-in ship command is a different one; don't use it here.
+- QA, benchmark and design-review runs use this worktree on ports 4100/5273, never the live `personal` app on :4000.
+- A push to `main` redeploys the Netlify sites, so shipping and `/land-and-deploy` are deploys, and only the user can start `/land-and-deploy`. Never push or merge across `main` and `personal` (cherry-pick only, ADR 0005).
 
 ## Skill routing
 
@@ -95,11 +95,12 @@ Key routing rules:
 - Architecture → invoke /plan-eng-review
 - Design system/plan review → invoke /design-consultation or /plan-design-review
 - Full review pipeline → invoke /autoplan
-- Bugs/errors → invoke /investigate
+- Bugs/errors → fix directly: one read-only check, then a failing test, then the fix
 - QA/testing site behavior → invoke /qa or /qa-only
 - Code review/diff check → invoke /review
 - Visual polish → invoke /design-review
-- Ship/deploy/PR → invoke /ship or /land-and-deploy
+- Ship/PR → invoke /gstack-ship
+- Merge/deploy → ask the user to type /land-and-deploy (only they can start it)
 - Save progress → invoke /context-save
 - Resume context → invoke /context-restore
 - Author a backlog-ready spec/issue → invoke /spec
